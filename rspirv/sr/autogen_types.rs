@@ -71,6 +71,15 @@ pub enum Type {
     },
     PipeStorage,
     NamedBarrier,
+    TensorARM {
+        element_type: Token<Type>,
+        rank: Option<spirv::Word>,
+        shape: Option<spirv::Word>,
+    },
+    GraphARM {
+        num_inputs: u32,
+        in_out_types: Vec<spirv::Word>,
+    },
     UntypedPointerKHR {
         storage_class: spirv::StorageClass,
     },
@@ -85,11 +94,15 @@ pub enum Type {
     NodePayloadArrayAMDX {
         payload_type: spirv::Word,
     },
+    BufferEXT {
+        storage_class: spirv::StorageClass,
+    },
     HitObjectNV,
-    CooperativeVectorNV {
+    VectorIdEXT {
         component_type: Token<Type>,
         component_count: spirv::Word,
     },
+    HitObjectEXT,
     AccelerationStructureKHR,
     CooperativeMatrixNV {
         component_type: Token<Type>,

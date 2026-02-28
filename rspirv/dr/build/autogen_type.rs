@@ -558,6 +558,82 @@ impl Builder {
             new_id
         }
     }
+    #[doc = "Appends an OpTypeTensorARM instruction and returns the result id, or return the existing id if the instruction was already present."]
+    pub fn type_tensor_arm(
+        &mut self,
+        element_type: spirv::Word,
+        rank: Option<spirv::Word>,
+        shape: Option<spirv::Word>,
+    ) -> spirv::Word {
+        self.type_tensor_arm_id(None, element_type, rank, shape)
+    }
+    #[doc = "Appends an OpTypeTensorARM instruction and returns the result id, or return the existing id if the instruction was already present."]
+    pub fn type_tensor_arm_id(
+        &mut self,
+        result_id: Option<spirv::Word>,
+        element_type: spirv::Word,
+        rank: Option<spirv::Word>,
+        shape: Option<spirv::Word>,
+    ) -> spirv::Word {
+        let mut inst = dr::Instruction::new(
+            spirv::Op::TypeTensorARM,
+            None,
+            result_id,
+            vec![dr::Operand::IdRef(element_type)],
+        );
+        if let Some(v) = rank {
+            inst.operands.push(dr::Operand::IdRef(v));
+        }
+        if let Some(v) = shape {
+            inst.operands.push(dr::Operand::IdRef(v));
+        }
+        if let Some(result_id) = result_id {
+            self.module.types_global_values.push(inst);
+            result_id
+        } else if let Some(id) = self.dedup_insert_type(&inst) {
+            id
+        } else {
+            let new_id = self.id();
+            inst.result_id = Some(new_id);
+            self.module.types_global_values.push(inst);
+            new_id
+        }
+    }
+    #[doc = "Appends an OpTypeGraphARM instruction and returns the result id, or return the existing id if the instruction was already present."]
+    pub fn type_graph_arm(
+        &mut self,
+        num_inputs: u32,
+        in_out_types: impl IntoIterator<Item = spirv::Word>,
+    ) -> spirv::Word {
+        self.type_graph_arm_id(None, num_inputs, in_out_types)
+    }
+    #[doc = "Appends an OpTypeGraphARM instruction and returns the result id, or return the existing id if the instruction was already present."]
+    pub fn type_graph_arm_id(
+        &mut self,
+        result_id: Option<spirv::Word>,
+        num_inputs: u32,
+        in_out_types: impl IntoIterator<Item = spirv::Word>,
+    ) -> spirv::Word {
+        let mut inst = dr::Instruction::new(
+            spirv::Op::TypeGraphARM,
+            None,
+            result_id,
+            vec![dr::Operand::LiteralBit32(num_inputs)],
+        );
+        inst.operands
+            .extend(in_out_types.into_iter().map(dr::Operand::IdRef));
+        if let Some(result_id) = result_id {
+            self.module.types_global_values.push(inst);
+            result_id
+        } else if let Some(id) = self.dedup_insert_type(&inst) {
+            id
+        } else {
+            let new_id = self.id();
+            inst.result_id = Some(new_id);
+            self.module.types_global_values.push(inst);
+            new_id
+        }
+    }
     #[doc = "Appends an OpTypeUntypedPointerKHR instruction and returns the result id, or return the existing id if the instruction was already present."]
     pub fn type_untyped_pointer_khr(&mut self, storage_class: spirv::StorageClass) -> spirv::Word {
         self.type_untyped_pointer_khr_id(None, storage_class)
@@ -678,6 +754,34 @@ impl Builder {
             new_id
         }
     }
+    #[doc = "Appends an OpTypeBufferEXT instruction and returns the result id, or return the existing id if the instruction was already present."]
+    pub fn type_buffer_ext(&mut self, storage_class: spirv::StorageClass) -> spirv::Word {
+        self.type_buffer_ext_id(None, storage_class)
+    }
+    #[doc = "Appends an OpTypeBufferEXT instruction and returns the result id, or return the existing id if the instruction was already present."]
+    pub fn type_buffer_ext_id(
+        &mut self,
+        result_id: Option<spirv::Word>,
+        storage_class: spirv::StorageClass,
+    ) -> spirv::Word {
+        let mut inst = dr::Instruction::new(
+            spirv::Op::TypeBufferEXT,
+            None,
+            result_id,
+            vec![dr::Operand::StorageClass(storage_class)],
+        );
+        if let Some(result_id) = result_id {
+            self.module.types_global_values.push(inst);
+            result_id
+        } else if let Some(id) = self.dedup_insert_type(&inst) {
+            id
+        } else {
+            let new_id = self.id();
+            inst.result_id = Some(new_id);
+            self.module.types_global_values.push(inst);
+            new_id
+        }
+    }
     #[doc = "Appends an OpTypeHitObjectNV instruction and returns the result id, or return the existing id if the instruction was already present."]
     pub fn type_hit_object_nv(&mut self) -> spirv::Word {
         self.type_hit_object_nv_id(None)
@@ -697,23 +801,23 @@ impl Builder {
             new_id
         }
     }
-    #[doc = "Appends an OpTypeCooperativeVectorNV instruction and returns the result id, or return the existing id if the instruction was already present."]
-    pub fn type_cooperative_vector_nv(
+    #[doc = "Appends an OpTypeVectorIdEXT instruction and returns the result id, or return the existing id if the instruction was already present."]
+    pub fn type_vector_id_ext(
         &mut self,
         component_type: spirv::Word,
         component_count: spirv::Word,
     ) -> spirv::Word {
-        self.type_cooperative_vector_nv_id(None, component_type, component_count)
+        self.type_vector_id_ext_id(None, component_type, component_count)
     }
-    #[doc = "Appends an OpTypeCooperativeVectorNV instruction and returns the result id, or return the existing id if the instruction was already present."]
-    pub fn type_cooperative_vector_nv_id(
+    #[doc = "Appends an OpTypeVectorIdEXT instruction and returns the result id, or return the existing id if the instruction was already present."]
+    pub fn type_vector_id_ext_id(
         &mut self,
         result_id: Option<spirv::Word>,
         component_type: spirv::Word,
         component_count: spirv::Word,
     ) -> spirv::Word {
         let mut inst = dr::Instruction::new(
-            spirv::Op::TypeCooperativeVectorNV,
+            spirv::Op::TypeVectorIdEXT,
             None,
             result_id,
             vec![
@@ -721,6 +825,25 @@ impl Builder {
                 dr::Operand::IdRef(component_count),
             ],
         );
+        if let Some(result_id) = result_id {
+            self.module.types_global_values.push(inst);
+            result_id
+        } else if let Some(id) = self.dedup_insert_type(&inst) {
+            id
+        } else {
+            let new_id = self.id();
+            inst.result_id = Some(new_id);
+            self.module.types_global_values.push(inst);
+            new_id
+        }
+    }
+    #[doc = "Appends an OpTypeHitObjectEXT instruction and returns the result id, or return the existing id if the instruction was already present."]
+    pub fn type_hit_object_ext(&mut self) -> spirv::Word {
+        self.type_hit_object_ext_id(None)
+    }
+    #[doc = "Appends an OpTypeHitObjectEXT instruction and returns the result id, or return the existing id if the instruction was already present."]
+    pub fn type_hit_object_ext_id(&mut self, result_id: Option<spirv::Word>) -> spirv::Word {
+        let mut inst = dr::Instruction::new(spirv::Op::TypeHitObjectEXT, None, result_id, vec![]);
         if let Some(result_id) = result_id {
             self.module.types_global_values.push(inst);
             result_id

@@ -2,6 +2,8 @@
 //   external/spirv.core.grammar.json.
 // DO NOT MODIFY!
 
+use crate::sr;
+
 use crate::sr::{module::Jump, storage::Token, Type};
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Branch {
@@ -1160,7 +1162,7 @@ pub enum Op {
     GroupNonUniformBroadcast {
         execution: spirv::Word,
         value: spirv::Word,
-        id: spirv::Word,
+        invocation_id: spirv::Word,
     },
     GroupNonUniformBroadcastFirst {
         execution: spirv::Word,
@@ -1195,7 +1197,7 @@ pub enum Op {
     GroupNonUniformShuffle {
         execution: spirv::Word,
         value: spirv::Word,
-        id: spirv::Word,
+        invocation_id: spirv::Word,
     },
     GroupNonUniformShuffleXor {
         execution: spirv::Word,
@@ -1343,6 +1345,40 @@ pub enum Op {
     StencilAttachmentReadEXT {
         sample: Option<spirv::Word>,
     },
+    TensorReadARM {
+        tensor: spirv::Word,
+        coordinates: spirv::Word,
+        tensor_operands: Option<spirv::TensorOperands>,
+    },
+    TensorWriteARM {
+        tensor: spirv::Word,
+        coordinates: spirv::Word,
+        object: spirv::Word,
+        tensor_operands: Option<spirv::TensorOperands>,
+    },
+    TensorQuerySizeARM {
+        tensor: spirv::Word,
+        dimension: spirv::Word,
+    },
+    GraphConstantARM {
+        graph_constant_id: u32,
+    },
+    GraphEntryPointARM {
+        graph: spirv::Word,
+        name: String,
+        interface: Vec<spirv::Word>,
+    },
+    GraphARM,
+    GraphInputARM {
+        input_index: spirv::Word,
+        element_index: Vec<spirv::Word>,
+    },
+    GraphSetOutputARM {
+        value: spirv::Word,
+        output_index: spirv::Word,
+        element_index: Vec<spirv::Word>,
+    },
+    GraphEndARM,
     UntypedVariableKHR {
         storage_class: spirv::StorageClass,
         data_type: Option<Token<Type>>,
@@ -1388,6 +1424,11 @@ pub enum Op {
         locality: Option<spirv::Word>,
         cache_type: Option<Token<Type>>,
     },
+    FmaKHR {
+        operand_1: spirv::Word,
+        operand_2: spirv::Word,
+        operand_3: spirv::Word,
+    },
     SubgroupAllKHR {
         predicate: spirv::Word,
     },
@@ -1406,6 +1447,17 @@ pub enum Op {
     SubgroupReadInvocationKHR {
         value: spirv::Word,
         index: spirv::Word,
+    },
+    UntypedGroupAsyncCopyKHR {
+        execution: spirv::Word,
+        destination: spirv::Word,
+        source: spirv::Word,
+        element_num_bytes: spirv::Word,
+        num_elements: spirv::Word,
+        stride: spirv::Word,
+        event: spirv::Word,
+        destination_memory_operands: Option<spirv::MemoryAccess>,
+        source_memory_operands: Option<spirv::MemoryAccess>,
     },
     TraceRayKHR {
         accel: spirv::Word,
@@ -1536,6 +1588,9 @@ pub enum Op {
         reference_coordinates: spirv::Word,
         block_size: spirv::Word,
     },
+    BitCastArrayQCOM {
+        source_array: spirv::Word,
+    },
     ImageBlockMatchWindowSSDQCOM {
         target_sampled_image: spirv::Word,
         target_coordinates: spirv::Word,
@@ -1563,6 +1618,16 @@ pub enum Op {
         reference_sampled_image: spirv::Word,
         reference_coordinates: spirv::Word,
         block_size: spirv::Word,
+    },
+    CompositeConstructCoopMatQCOM {
+        source_array: spirv::Word,
+    },
+    CompositeExtractCoopMatQCOM {
+        source_cooperative_matrix: spirv::Word,
+    },
+    ExtractSubArrayQCOM {
+        source_array: spirv::Word,
+        index: spirv::Word,
     },
     GroupIAddNonUniformAMD {
         execution: spirv::Word,
@@ -1645,6 +1710,20 @@ pub enum Op {
     },
     GroupNonUniformQuadAnyKHR {
         predicate: spirv::Word,
+    },
+    BufferPointerEXT {
+        buffer: spirv::Word,
+    },
+    UntypedImageTexelPointerEXT {
+        image_type: spirv::Word,
+        image: spirv::Word,
+        coordinate: spirv::Word,
+        sample: spirv::Word,
+    },
+    MemberDecorateIdEXT {
+        structure_type: Token<Type>,
+        member: u32,
+        decoration: spirv::Decoration,
     },
     HitObjectRecordHitMotionNV {
         hit_object: spirv::Word,
@@ -1886,7 +1965,7 @@ pub enum Op {
         vertex_count: spirv::Word,
         primitive_count: spirv::Word,
     },
-    GroupNonUniformPartitionNV {
+    GroupNonUniformPartitionEXT {
         value: spirv::Word,
     },
     WritePackedPrimitiveIndices4x8NV {
@@ -1917,6 +1996,168 @@ pub enum Op {
         offset: spirv::Word,
         object: spirv::Word,
         memory_access: Option<spirv::MemoryAccess>,
+    },
+    HitObjectRecordFromQueryEXT {
+        hit_object: spirv::Word,
+        ray_query: spirv::Word,
+        sbt_record_index: spirv::Word,
+        hit_object_attributes: spirv::Word,
+    },
+    HitObjectRecordMissEXT {
+        hit_object: spirv::Word,
+        ray_flags: spirv::Word,
+        miss_index: spirv::Word,
+        ray_origin: spirv::Word,
+        ray_tmin: spirv::Word,
+        ray_direction: spirv::Word,
+        ray_tmax: spirv::Word,
+    },
+    HitObjectRecordMissMotionEXT {
+        hit_object: spirv::Word,
+        ray_flags: spirv::Word,
+        miss_index: spirv::Word,
+        ray_origin: spirv::Word,
+        ray_tmin: spirv::Word,
+        ray_direction: spirv::Word,
+        ray_tmax: spirv::Word,
+        current_time: spirv::Word,
+    },
+    HitObjectGetIntersectionTriangleVertexPositionsEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetRayFlagsEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectSetShaderBindingTableRecordIndexEXT {
+        hit_object: spirv::Word,
+        sbt_record_index: spirv::Word,
+    },
+    HitObjectReorderExecuteShaderEXT {
+        hit_object: spirv::Word,
+        payload: spirv::Word,
+        hint: Option<spirv::Word>,
+        bits: Option<spirv::Word>,
+    },
+    HitObjectTraceReorderExecuteEXT {
+        hit_object: spirv::Word,
+        acceleration_structure: spirv::Word,
+        ray_flags: spirv::Word,
+        cull_mask: spirv::Word,
+        sbt_offset: spirv::Word,
+        sbt_stride: spirv::Word,
+        miss_index: spirv::Word,
+        ray_origin: spirv::Word,
+        ray_tmin: spirv::Word,
+        ray_direction: spirv::Word,
+        ray_tmax: spirv::Word,
+        payload: spirv::Word,
+        hint: Option<spirv::Word>,
+        bits: Option<spirv::Word>,
+    },
+    HitObjectTraceMotionReorderExecuteEXT {
+        hit_object: spirv::Word,
+        acceleration_structure: spirv::Word,
+        ray_flags: spirv::Word,
+        cull_mask: spirv::Word,
+        sbt_offset: spirv::Word,
+        sbt_stride: spirv::Word,
+        miss_index: spirv::Word,
+        ray_origin: spirv::Word,
+        ray_tmin: spirv::Word,
+        ray_direction: spirv::Word,
+        ray_tmax: spirv::Word,
+        current_time: spirv::Word,
+        payload: spirv::Word,
+        hint: Option<spirv::Word>,
+        bits: Option<spirv::Word>,
+    },
+    ReorderThreadWithHintEXT {
+        hint: spirv::Word,
+        bits: spirv::Word,
+    },
+    ReorderThreadWithHitObjectEXT {
+        hit_object: spirv::Word,
+        hint: Option<spirv::Word>,
+        bits: Option<spirv::Word>,
+    },
+    HitObjectTraceRayEXT {
+        hit_object: spirv::Word,
+        acceleration_structure: spirv::Word,
+        ray_flags: spirv::Word,
+        cull_mask: spirv::Word,
+        sbt_offset: spirv::Word,
+        sbt_stride: spirv::Word,
+        miss_index: spirv::Word,
+        ray_origin: spirv::Word,
+        ray_tmin: spirv::Word,
+        ray_direction: spirv::Word,
+        ray_tmax: spirv::Word,
+        payload: spirv::Word,
+    },
+    HitObjectTraceRayMotionEXT {
+        hit_object: spirv::Word,
+        acceleration_structure: spirv::Word,
+        ray_flags: spirv::Word,
+        cull_mask: spirv::Word,
+        sbt_offset: spirv::Word,
+        sbt_stride: spirv::Word,
+        miss_index: spirv::Word,
+        ray_origin: spirv::Word,
+        ray_tmin: spirv::Word,
+        ray_direction: spirv::Word,
+        ray_tmax: spirv::Word,
+        current_time: spirv::Word,
+        payload: spirv::Word,
+    },
+    HitObjectRecordEmptyEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectExecuteShaderEXT {
+        hit_object: spirv::Word,
+        payload: spirv::Word,
+    },
+    HitObjectGetCurrentTimeEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetAttributesEXT {
+        hit_object: spirv::Word,
+        hit_object_attribute: spirv::Word,
+    },
+    HitObjectGetHitKindEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetPrimitiveIndexEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetGeometryIndexEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetInstanceIdEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetInstanceCustomIndexEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetObjectRayOriginEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetObjectRayDirectionEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetWorldRayDirectionEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetWorldRayOriginEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetObjectToWorldEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetWorldToObjectEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetRayTMaxEXT {
+        hit_object: spirv::Word,
     },
     ReportIntersectionKHR {
         hit: spirv::Word,
@@ -1973,11 +2214,29 @@ pub enum Op {
         sbt_index: spirv::Word,
         callable_data_id: spirv::Word,
     },
-    RayQueryGetClusterIdNV {
+    RayQueryGetIntersectionClusterIdNV {
         ray_query: spirv::Word,
         intersection: spirv::Word,
     },
     HitObjectGetClusterIdNV {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetRayTMinEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetShaderBindingTableRecordIndexEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectGetShaderRecordBufferHandleEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectIsEmptyEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectIsHitEXT {
+        hit_object: spirv::Word,
+    },
+    HitObjectIsMissEXT {
         hit_object: spirv::Word,
     },
     CooperativeMatrixLoadNV {
@@ -2255,7 +2514,7 @@ pub enum Op {
     },
     AsmCallINTEL {
         asm: spirv::Word,
-        argument_0: Vec<spirv::Word>,
+        argument: Vec<spirv::Word>,
     },
     AtomicFMinEXT {
         pointer: spirv::Word,
@@ -2427,7 +2686,7 @@ pub enum Op {
     SubgroupAvcImeSetDualReferenceINTEL {
         fwd_ref_offset: spirv::Word,
         bwd_ref_offset: spirv::Word,
-        id_search_window_config: spirv::Word,
+        search_window_config: spirv::Word,
         payload: spirv::Word,
     },
     SubgroupAvcImeRefWindowSizeINTEL {
@@ -2737,275 +2996,275 @@ pub enum Op {
         payload: spirv::Word,
     },
     VariableLengthArrayINTEL {
-        lenght: spirv::Word,
+        length: Token<sr::Constant>,
     },
     SaveMemoryINTEL,
     RestoreMemoryINTEL {
         ptr: spirv::Word,
     },
-    ArbitraryFloatSinCosPiINTEL {
+    ArbitraryFloatSinCosPiALTERA {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
+        ma: u32,
+        m_result: u32,
+        subnormal: u32,
+        rounding: u32,
+        rounding_accuracy: u32,
+    },
+    ArbitraryFloatCastALTERA {
+        a: spirv::Word,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
+    },
+    ArbitraryFloatCastFromIntALTERA {
+        a: spirv::Word,
+        mresult: u32,
         from_sign: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
-    ArbitraryFloatCastINTEL {
+    ArbitraryFloatCastToIntALTERA {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        to_sign: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
-    ArbitraryFloatCastFromIntINTEL {
+    ArbitraryFloatAddALTERA {
         a: spirv::Word,
-        mout: u32,
-        from_sign: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
-    },
-    ArbitraryFloatCastToIntINTEL {
-        a: spirv::Word,
-        m1: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
-    },
-    ArbitraryFloatAddINTEL {
-        a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        m2: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        mb: u32,
+        m_result: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
-    ArbitraryFloatSubINTEL {
+    ArbitraryFloatSubALTERA {
         a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        m2: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        mb: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
-    ArbitraryFloatMulINTEL {
+    ArbitraryFloatMulALTERA {
         a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        m2: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        mb: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
-    ArbitraryFloatDivINTEL {
+    ArbitraryFloatDivALTERA {
         a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        m2: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        mb: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
-    ArbitraryFloatGTINTEL {
+    ArbitraryFloatGTALTERA {
         a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        m2: u32,
+        mb: u32,
     },
-    ArbitraryFloatGEINTEL {
+    ArbitraryFloatGEALTERA {
         a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        m2: u32,
+        mb: u32,
     },
-    ArbitraryFloatLTINTEL {
+    ArbitraryFloatLTALTERA {
         a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        m2: u32,
+        mb: u32,
     },
-    ArbitraryFloatLEINTEL {
+    ArbitraryFloatLEALTERA {
         a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        m2: u32,
+        mb: u32,
     },
-    ArbitraryFloatEQINTEL {
+    ArbitraryFloatEQALTERA {
         a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        m2: u32,
+        mb: u32,
     },
-    ArbitraryFloatRecipINTEL {
+    ArbitraryFloatRecipALTERA {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
-    ArbitraryFloatRSqrtINTEL {
+    ArbitraryFloatRSqrtALTERA {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
-    ArbitraryFloatCbrtINTEL {
+    ArbitraryFloatCbrtALTERA {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
-    ArbitraryFloatHypotINTEL {
+    ArbitraryFloatHypotALTERA {
         a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        m2: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        mb: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
-    ArbitraryFloatSqrtINTEL {
+    ArbitraryFloatSqrtALTERA {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatLogINTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatLog2INTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatLog10INTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatLog1pINTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatExpINTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatExp2INTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatExp10INTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatExpm1INTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatSinINTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatCosINTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatSinCosINTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatSinPiINTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatCosPiINTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatASinINTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatASinPiINTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatACosINTEL {
         a: spirv::Word,
@@ -3017,66 +3276,67 @@ pub enum Op {
     },
     ArbitraryFloatACosPiINTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatATanINTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatATanPiINTEL {
         a: spirv::Word,
-        m1: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        ma: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatATan2INTEL {
         a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        m2: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        mb: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatPowINTEL {
         a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        m2: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        mb: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatPowRINTEL {
         a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        m2: u32,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        mb: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     ArbitraryFloatPowNINTEL {
         a: spirv::Word,
-        m1: u32,
+        ma: u32,
         b: spirv::Word,
-        mout: u32,
-        enable_subnormals: u32,
-        rounding_mode: u32,
-        rounding_accuracy: u32,
+        sign_of_b: u32,
+        mresult: u32,
+        subnormal: u32,
+        rounding: u32,
+        accuracy: u32,
     },
     LoopControlINTEL {
         loop_control_parameters: Vec<u32>,
@@ -3089,10 +3349,9 @@ pub enum Op {
         name: Option<spirv::Word>,
     },
     AliasScopeListDeclINTEL {
-        alias_scope1_alias_scope2: Vec<spirv::Word>,
+        alias_scope_1_alias_scope_2: Vec<spirv::Word>,
     },
-    FixedSqrtINTEL {
-        input_type: Token<Type>,
+    FixedSqrtALTERA {
         input: spirv::Word,
         s: u32,
         i: u32,
@@ -3100,8 +3359,7 @@ pub enum Op {
         q: u32,
         o: u32,
     },
-    FixedRecipINTEL {
-        input_type: Token<Type>,
+    FixedRecipALTERA {
         input: spirv::Word,
         s: u32,
         i: u32,
@@ -3109,8 +3367,7 @@ pub enum Op {
         q: u32,
         o: u32,
     },
-    FixedRsqrtINTEL {
-        input_type: Token<Type>,
+    FixedRsqrtALTERA {
         input: spirv::Word,
         s: u32,
         i: u32,
@@ -3118,8 +3375,7 @@ pub enum Op {
         q: u32,
         o: u32,
     },
-    FixedSinINTEL {
-        input_type: Token<Type>,
+    FixedSinALTERA {
         input: spirv::Word,
         s: u32,
         i: u32,
@@ -3127,8 +3383,7 @@ pub enum Op {
         q: u32,
         o: u32,
     },
-    FixedCosINTEL {
-        input_type: Token<Type>,
+    FixedCosALTERA {
         input: spirv::Word,
         s: u32,
         i: u32,
@@ -3136,8 +3391,7 @@ pub enum Op {
         q: u32,
         o: u32,
     },
-    FixedSinCosINTEL {
-        input_type: Token<Type>,
+    FixedSinCosALTERA {
         input: spirv::Word,
         s: u32,
         i: u32,
@@ -3145,8 +3399,7 @@ pub enum Op {
         q: u32,
         o: u32,
     },
-    FixedSinPiINTEL {
-        input_type: Token<Type>,
+    FixedSinPiALTERA {
         input: spirv::Word,
         s: u32,
         i: u32,
@@ -3154,8 +3407,7 @@ pub enum Op {
         q: u32,
         o: u32,
     },
-    FixedCosPiINTEL {
-        input_type: Token<Type>,
+    FixedCosPiALTERA {
         input: spirv::Word,
         s: u32,
         i: u32,
@@ -3163,8 +3415,7 @@ pub enum Op {
         q: u32,
         o: u32,
     },
-    FixedSinCosPiINTEL {
-        input_type: Token<Type>,
+    FixedSinCosPiALTERA {
         input: spirv::Word,
         s: u32,
         i: u32,
@@ -3172,8 +3423,7 @@ pub enum Op {
         q: u32,
         o: u32,
     },
-    FixedLogINTEL {
-        input_type: Token<Type>,
+    FixedLogALTERA {
         input: spirv::Word,
         s: u32,
         i: u32,
@@ -3181,8 +3431,7 @@ pub enum Op {
         q: u32,
         o: u32,
     },
-    FixedExpINTEL {
-        input_type: Token<Type>,
+    FixedExpALTERA {
         input: spirv::Word,
         s: u32,
         i: u32,
@@ -3190,22 +3439,21 @@ pub enum Op {
         q: u32,
         o: u32,
     },
-    PtrCastToCrossWorkgroupINTEL {
+    PtrCastToCrossWorkgroupALTERA {
         pointer: spirv::Word,
     },
-    CrossWorkgroupCastToPtrINTEL {
+    CrossWorkgroupCastToPtrALTERA {
         pointer: spirv::Word,
     },
-    ReadPipeBlockingINTEL {
+    ReadPipeBlockingALTERA {
         packet_size: spirv::Word,
         packet_alignment: spirv::Word,
     },
-    WritePipeBlockingINTEL {
+    WritePipeBlockingALTERA {
         packet_size: spirv::Word,
         packet_alignment: spirv::Word,
     },
-    FPGARegINTEL {
-        result: spirv::Word,
+    FPGARegALTERA {
         input: spirv::Word,
     },
     RayQueryGetRayTMinKHR {
@@ -3299,6 +3547,24 @@ pub enum Op {
     ArithmeticFenceEXT {
         target: spirv::Word,
     },
+    TaskSequenceCreateALTERA {
+        function: spirv::Word,
+        pipelined: u32,
+        use_stall_enable_clusters: u32,
+        get_capacity: u32,
+        async_capacity: u32,
+    },
+    TaskSequenceAsyncALTERA {
+        sequence: spirv::Word,
+        arguments: Vec<spirv::Word>,
+    },
+    TaskSequenceGetALTERA {
+        sequence: spirv::Word,
+    },
+    TaskSequenceReleaseALTERA {
+        sequence: spirv::Word,
+    },
+    TypeTaskSequenceALTERA,
     SubgroupBlockPrefetchINTEL {
         ptr: spirv::Word,
         num_bytes: spirv::Word,
@@ -3370,6 +3636,19 @@ pub enum Op {
         matrix_c: spirv::Word,
         matrix_multiply_accumulate_operands: Option<spirv::MatrixMultiplyAccumulateOperands>,
     },
+    BitwiseFunctionINTEL {
+        a: spirv::Word,
+        b: spirv::Word,
+        c: spirv::Word,
+        lut_index: spirv::Word,
+    },
+    UntypedVariableLengthArrayINTEL {
+        element_type: Token<Type>,
+        length: Token<sr::Constant>,
+    },
+    ConditionalCopyObjectINTEL {
+        condition_0_operand_0_condition_1_operand_1: Vec<spirv::Word>,
+    },
     GroupIMulKHR {
         execution: spirv::Word,
         operation: spirv::GroupOperation,
@@ -3410,6 +3689,9 @@ pub enum Op {
         operation: spirv::GroupOperation,
         x: spirv::Word,
     },
+    RoundFToTF32INTEL {
+        float_value: spirv::Word,
+    },
     MaskedGatherINTEL {
         ptr_vector: spirv::Word,
         alignment: u32,
@@ -3421,5 +3703,29 @@ pub enum Op {
         ptr_vector: spirv::Word,
         alignment: u32,
         mask: spirv::Word,
+    },
+    ConvertHandleToImageINTEL {
+        operand: spirv::Word,
+    },
+    ConvertHandleToSamplerINTEL {
+        operand: spirv::Word,
+    },
+    ConvertHandleToSampledImageINTEL {
+        operand: spirv::Word,
+    },
+    FDot2MixAcc32VALVE {
+        vector_1: spirv::Word,
+        vector_2: spirv::Word,
+        accumulator: spirv::Word,
+    },
+    FDot2MixAcc16VALVE {
+        vector_1: spirv::Word,
+        vector_2: spirv::Word,
+        accumulator: spirv::Word,
+    },
+    FDot4MixAcc32VALVE {
+        vector_1: spirv::Word,
+        vector_2: spirv::Word,
+        accumulator: spirv::Word,
     },
 }

@@ -156,6 +156,8 @@ pub enum Class {
     Reserved,
     #[serde(rename = "@exclude")]
     Exclude,
+    Tensor,
+    Graph,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
